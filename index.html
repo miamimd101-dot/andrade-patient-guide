@@ -60,7 +60,7 @@ p{margin:0}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
 .quick a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
 .quick a b{font-size:.98rem}
-.quick a small{color:var(--muted);font-size:.8rem}
+.quick a small{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
 .quick a:hover{border-color:var(--accent)}
 
 section{padding-top:36px;display:grid;gap:14px;scroll-margin-top:64px}
@@ -135,13 +135,13 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <body>
 
 <div id="app" data-lang="en">
-<div class="bar"><div class="bar-in">
+<header class="bar"><div class="bar-in">
   <div class="brand">GastroMED Miami <span>· Dr. Andrade</span></div>
   <div class="seg" role="group" aria-label="Language / Idioma">
-    <button type="button" id="btn-en" data-set="en" aria-pressed="true">English</button>
-    <button type="button" id="btn-es" data-set="es" aria-pressed="false">Español</button>
+    <button type="button" id="btn-en" data-set="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" id="btn-es" data-set="es" lang="es" aria-pressed="false">Español</button>
   </div>
-</div></div>
+</div></header>
 
 <main class="wrap">
 
@@ -337,24 +337,24 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
   <p class="sub en">Your appointment confirmation tells you which center to go to. Call that center with questions about your arrival time.</p>
   <p class="sub es">Su confirmación de cita le indica a qué centro ir. Llame a ese centro si tiene preguntas sobre su hora de llegada.</p>
   <div class="loc">
-    <div class="card"><h3>The Endoscopy Center</h3>
+    <div class="card"><h3 id="ctr1">The Endoscopy Center</h3>
       <div class="addr">5101 SW 8th St, Suite 100<br>Miami, FL 33134</div>
       <div class="phone">305-461-1881</div>
       <div class="addr en">Coral Gables area, in the same building as my office (Suite 200).</div>
       <div class="addr es">Zona de Coral Gables, en el mismo edificio que mi consultorio (Suite 200).</div>
-      <div class="links"><a href="https://maps.google.com/?q=5101+SW+8th+St+Suite+100+Miami+FL" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
-    <div class="card"><h3>Coral View</h3>
+      <div class="links"><a id="dir1" aria-labelledby="dir1 ctr1" href="https://maps.google.com/?q=5101+SW+8th+St+Suite+100+Miami+FL" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
+    <div class="card"><h3 id="ctr2">Coral View</h3>
       <div class="addr">8390 W Flagler St, Suite 221<br>Miami, FL 33144</div>
       <div class="phone">305-226-5574</div>
-      <div class="links"><a href="https://maps.google.com/?q=8390+W+Flagler+St+Suite+221+Miami+FL+33144" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
-    <div class="card"><h3>Homestead Endoscopy Center</h3>
+      <div class="links"><a id="dir2" aria-labelledby="dir2 ctr2" href="https://maps.google.com/?q=8390+W+Flagler+St+Suite+221+Miami+FL+33144" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
+    <div class="card"><h3 id="ctr3">Homestead Endoscopy Center</h3>
       <div class="addr">434 Washington Ave<br>Homestead, FL 33030</div>
       <div class="phone">305-676-0609</div>
-      <div class="links"><a href="https://maps.google.com/?q=434+Washington+Ave+Homestead+FL+33030" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
-    <div class="card"><h3>Sunset Endoscopy Center</h3>
+      <div class="links"><a id="dir3" aria-labelledby="dir3 ctr3" href="https://maps.google.com/?q=434+Washington+Ave+Homestead+FL+33030" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
+    <div class="card"><h3 id="ctr4">Sunset Endoscopy Center</h3>
       <div class="addr">9195 SW 72nd St, Suite 100<br>Miami, FL 33173</div>
       <div class="phone">786-503-0460</div>
-      <div class="links"><a href="https://maps.google.com/?q=9195+SW+72nd+St+Suite+100+Miami+FL+33173" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
+      <div class="links"><a id="dir4" aria-labelledby="dir4 ctr4" href="https://maps.google.com/?q=9195+SW+72nd+St+Suite+100+Miami+FL+33173" target="_blank" rel="noopener"><span class="en">Directions ↗</span><span class="es">Cómo llegar ↗</span></a></div></div>
   </div>
 
   <div class="note warn">
@@ -406,6 +406,8 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
   function setLang(l){
     app.setAttribute('data-lang',l);
     document.documentElement.lang=l;
+    document.title=l==='es'?'Guía para pacientes del Dr. Andrade':'Dr. Andrade Patient Guide';
+    var qn=document.querySelector('nav.quick'); if(qn) qn.setAttribute('aria-label',l==='es'?'Secciones':'Sections');
     document.getElementById('btn-en').setAttribute('aria-pressed',l==='en');
     document.getElementById('btn-es').setAttribute('aria-pressed',l==='es');
     try{localStorage.setItem('lang',l)}catch(e){}
