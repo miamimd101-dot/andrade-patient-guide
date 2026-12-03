@@ -21,18 +21,18 @@
 <style>
 :root{
   --bg:#f5f8f8; --surface:#ffffff; --ink:#0f2a33; --muted:#4e6770; --line:#d6e1e3;
-  --accent:#0b6e75; --accent-ink:#ffffff; --accent-soft:#e0f0f0;
+  --accent:#0b6e75; --accent-ink:#ffffff; --accent-soft:#e0f0f0; --field:#667c85;
   --warn:#9a4a07; --warn-soft:#fdf1e3; --stop:#a1262b; --stop-soft:#fbe9ea;
   --display:"Literata", Georgia, "Times New Roman", serif;
   --body:"Figtree", -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0c1a1f; --surface:#13252b; --ink:#e4eef0; --muted:#9ab1b8; --line:#26404a;
-  --accent:#5cc3c8; --accent-ink:#06262a; --accent-soft:#163a40;
+  --accent:#5cc3c8; --accent-ink:#06262a; --accent-soft:#163a40; --field:#7b98a1;
   --warn:#f0b36d; --warn-soft:#3a2912; --stop:#f08a8e; --stop-soft:#3d1a1d; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0c1a1f; --surface:#13252b; --ink:#e4eef0; --muted:#9ab1b8; --line:#26404a;
-  --accent:#5cc3c8; --accent-ink:#06262a; --accent-soft:#163a40;
+  --accent:#5cc3c8; --accent-ink:#06262a; --accent-soft:#163a40; --field:#7b98a1;
   --warn:#f0b36d; --warn-soft:#3a2912; --stop:#f08a8e; --stop-soft:#3d1a1d; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -45,6 +45,8 @@ h1,h2{font-family:var(--display);text-wrap:balance;line-height:1.22;margin:0}
 h1{font-size:1.8rem;font-weight:650}
 h2{font-size:1.38rem;font-weight:650}
 h1:focus,h2:focus{outline:none}
+h1.qh{font-size:1.38rem}
+.err{color:var(--stop);font-weight:600}
 p{margin:0}
 .eyebrow{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--accent)}
 .muted{color:var(--muted)}
@@ -94,7 +96,7 @@ p{margin:0}
 .bmi{display:grid;gap:12px}
 .bmi-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .field{display:grid;gap:4px;font-weight:600;font-size:.92rem}
-.field input,.field select{font:inherit;font-size:1.1rem;padding:12px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.field input,.field select{font:inherit;font-size:1.1rem;padding:12px 12px;border-radius:10px;border:1.5px solid var(--field);background:var(--surface);color:var(--ink);width:100%;min-width:0}
 .units{justify-self:start}
 .bmi-out{font-variant-numeric:tabular-nums;font-weight:700}
 
@@ -147,13 +149,13 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 </head>
 <body>
 
-<div class="bar"><div class="bar-in">
+<header class="bar"><div class="bar-in">
   <div class="brand">GastroMED Miami</div>
   <div class="seg" role="group" aria-label="Language / Idioma">
-    <button type="button" data-set="en" aria-pressed="true">English</button>
-    <button type="button" data-set="es" aria-pressed="false">Español</button>
+    <button type="button" data-set="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" data-set="es" lang="es" aria-pressed="false">Español</button>
   </div>
-</div></div>
+</div></header>
 
 <main class="wrap">
   <div id="screen" class="screen" aria-live="polite"></div>
@@ -210,7 +212,7 @@ function av(d, s){
   var inner = d.any
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 14.4c2.3.1 4.2 1.7 4.9 4.6"/></svg>'
     : esc(d.ini)+'<img src="'+IMG+d.img+'" alt="" width="240" height="300" style="top:'+d.y+'%" referrerpolicy="no-referrer" onerror="this.remove()">';
-  return '<span class="av'+(d.any?'':' ph')+'" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*0.32)+'px">'+inner+'</span>';
+  return '<span class="av'+(d.any?'':' ph')+'" aria-hidden="true" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*0.32)+'px">'+inner+'</span>';
 }
 function pickDoc(id){ S.doc = id==="any" ? ANY : (docById(id) || ANY); track("dr-"+S.doc.id); act("start"); }
 
@@ -531,6 +533,7 @@ function focusHeading(){ var h = root.querySelector("h1,h2"); if(h){ h.setAttrib
 
 function render(){
   document.documentElement.lang = S.lang;
+  document.title = T({en:"Direct-Access Screening Colonoscopy · GastroMED Miami", es:"Colonoscopia preventiva con acceso directo · GastroMED Miami"});
   document.querySelectorAll("[data-set]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-set")===S.lang)); });
   var fn = {intro:vIntro, q:vQuestion, fail:vFail, attest:vAttest, pass:vPass}[S.view];
   root.innerHTML = fn();
@@ -592,22 +595,22 @@ function vQuestion(){
   var h = ''+
   '<div class="qhead"><div class="eyebrow">'+T({en:"Question ",es:"Pregunta "})+n+T({en:" of ",es:" de "})+tot+'</div>'+
   '<button type="button" class="linkbtn small" data-act="back">← '+T({en:"Back",es:"Atrás"})+'</button></div>'+
-  '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+tot+'" aria-valuenow="'+(n-1)+'"><i style="width:'+Math.round((n-1)/tot*100)+'%"></i></div>'+
+  '<div class="progress" role="progressbar" aria-label="'+T({en:"Progress",es:"Progreso"})+'" aria-valuetext="'+T({en:"Question ",es:"Pregunta "})+n+T({en:" of ",es:" de "})+tot+'" aria-valuemin="0" aria-valuemax="'+tot+'" aria-valuenow="'+(n-1)+'"><i style="width:'+Math.round((n-1)/tot*100)+'%"></i></div>'+
   (S.qi===0 ? chosenRow() : '')+
-  '<h2>'+T(q.q)+'</h2>';
+  '<h1 class="qh" id="q-title">'+T(q.q)+'</h1>';
   if(q.list){ h += '<ul class="ex">'+q.list.map(function(x){return '<li>'+T(x)+'</li>';}).join('')+'</ul>'; }
   if(q.help){ h += '<p class="muted">'+T(q.help)+'</p>'; }
 
   if(q.type==="yn"){
-    h += '<div class="choices yn">'+
+    h += '<div class="choices yn" role="group" aria-labelledby="q-title">'+
       '<button type="button" class="choice" data-ans="yes" aria-pressed="'+(a==="yes")+'">'+T(YES)+'</button>'+
       '<button type="button" class="choice" data-ans="no" aria-pressed="'+(a==="no")+'">'+T(NO)+'</button></div>';
   } else if(q.type==="choice"){
-    h += '<div class="choices">'+q.options.map(function(o){
+    h += '<div class="choices" role="group" aria-labelledby="q-title">'+q.options.map(function(o){
       return '<button type="button" class="choice" data-ans="'+o.v+'" aria-pressed="'+(a===o.v)+'">'+T(o.l)+'</button>'; }).join('')+'</div>';
   } else if(q.type==="multi"){
     var sel = Array.isArray(a) ? a : [];
-    h += '<div class="choices">'+q.options.map(function(o){
+    h += '<div class="choices" role="group" aria-labelledby="q-title">'+q.options.map(function(o){
       return '<label class="check"><input type="checkbox" value="'+o.v+'"'+(sel.indexOf(o.v)>-1?' checked':'')+'><span>'+T(o.l)+'</span></label>'; }).join('')+'</div>'+
       '<button type="button" class="btn block" data-act="multi">'+T({en:"Continue",es:"Continuar"})+'</button>';
   } else if(q.type==="bmi"){
@@ -629,6 +632,11 @@ function vQuestion(){
           '<label class="field">'+T({en:"Weight (kg)",es:"Peso (kg)"})+'<input id="b-kg" type="number" inputmode="decimal" min="30" max="320" value="'+esc(b.kg)+'" autocomplete="off"></label></div>'
       )+
       '<p class="muted">'+T({en:"BMI: ",es:"IMC: "})+'<span class="bmi-out" id="b-out">–</span></p>'+
+      '<p class="err small" id="b-err" hidden>'+(us
+        ? T({en:"Please check your height and weight. Height should be between 4 ft 0 in and 7 ft 6 in, and weight between 70 and 700 pounds.",
+             es:"Revise su estatura y su peso. La estatura debe estar entre 4 pies 0 pulgadas y 7 pies 6 pulgadas, y el peso entre 70 y 700 libras."})
+        : T({en:"Please check your height and weight. Height should be between 120 and 230 cm, and weight between 30 and 320 kg.",
+             es:"Revise su estatura y su peso. La estatura debe estar entre 120 y 230 cm, y el peso entre 30 y 320 kg."}))+'</p>'+
       '<button type="button" class="btn block" data-act="bmi" id="b-go" disabled>'+T({en:"Continue",es:"Continuar"})+'</button></div>';
   }
   return h;
@@ -767,20 +775,25 @@ function bmiCalc(){
   }
   return v;
 }
-function bmiUpdate(){
-  var v = bmiCalc(), out = document.getElementById("b-out"), go = document.getElementById("b-go");
+function bmiUpdate(done){
+  var v = bmiCalc(), out = document.getElementById("b-out"), go = document.getElementById("b-go"), err = document.getElementById("b-err"), b = S.bmi;
   if(out) out.textContent = v ? v.toFixed(1) : "–";
   if(go) go.disabled = !v;
+  if(err){
+    var filled = S.units==="us" ? (b.ft!=="" && b.lb!=="") : (b.cm!=="" && b.kg!=="");
+    if(v || !filled) err.hidden = true; else if(done) err.hidden = false;
+    ["b-ft","b-in","b-lb","b-cm","b-kg"].forEach(function(id){ var el = document.getElementById(id); if(el){ if(err.hidden){ el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); } else { el.setAttribute("aria-invalid","true"); el.setAttribute("aria-describedby","b-err"); } } });
+  }
 }
 
 function bind(){
   root.querySelectorAll("[data-ans]").forEach(function(b){ b.addEventListener("click", function(){ answer(b.getAttribute("data-ans")); }); });
   root.querySelectorAll("[data-act]").forEach(function(b){ b.addEventListener("click", function(){ act(b.getAttribute("data-act")); }); });
   root.querySelectorAll("[data-doc]").forEach(function(b){ b.addEventListener("click", function(){ pickDoc(b.getAttribute("data-doc")); }); });
-  root.querySelectorAll("[data-units]").forEach(function(b){ b.addEventListener("click", function(){ S.units = b.getAttribute("data-units"); render(); }); });
+  root.querySelectorAll("[data-units]").forEach(function(b){ b.addEventListener("click", function(){ S.units = b.getAttribute("data-units"); render(); var nb = root.querySelector('[data-units="'+S.units+'"]'); if(nb) nb.focus(); }); });
   var map = {"b-ft":"ft","b-in":"inch","b-lb":"lb","b-cm":"cm","b-kg":"kg"};
-  Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if(el){ ["input","change"].forEach(function(ev){ el.addEventListener(ev, function(){ S.bmi[map[id]] = el.value; bmiUpdate(); }); }); } });
-  if(document.getElementById("b-out")) bmiUpdate();
+  Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if(el){ ["input","change"].forEach(function(ev){ el.addEventListener(ev, function(){ S.bmi[map[id]] = el.value; bmiUpdate(ev==="change"); }); }); } });
+  if(document.getElementById("b-out")) bmiUpdate(true);
   var att = document.getElementById("att");
   if(att){ att.addEventListener("change", function(){ S.attested = att.checked; document.getElementById("att-go").disabled = !att.checked; }); }
 }
